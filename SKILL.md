@@ -12,7 +12,7 @@ Everything runs locally. The only network calls are Google Fonts and, if a usern
 1. Ask for the user's GitHub username if they want the contributions slide (optional). No token is needed. Private-repo activity is counted only if their profile shows private contributions.
 2. Install once, in this skill's folder: `npm install` (or `bun install`). Rendering uses an installed Chrome or Edge. If neither is present, run `npx playwright-core install chromium-headless-shell`.
 3. Scan: `node scripts/scan.mjs [--year 2026] [--out <dir>]`. This writes `stats-<year>.json` (default folder `~/year-wrapped`). For the claude.ai app as well, add `--chat <data export zip>`. Ask before using an export found in Downloads.
-4. Render: `node scripts/render.mjs --stats <dir>/stats-<year>.json [--github <username>] [--out <dir>/story] [--slides 01,02,03,04,05,99] [--repo <link>]`. Default is five stat slides plus a closing "make yours" slide linking `--repo`. Other slides: 06 output, 07 clock, 08 personality; `--slides all` renders everything.
+4. Render: `node scripts/render.mjs --stats <dir>/stats-<year>.json [--github <username>] [--out <dir>/story] [--slides 01,02,03,04,05,99] [--repo <link>] [--format story|feed]`. `feed` renders 1080x1350 (4:5) carousel slides; `story` (default) renders 1080x1920. Default is five stat slides plus a closing "make yours" slide linking `--repo`. Other slides: 06 output, 07 clock, 08 personality; `--slides all` renders everything.
 5. Open each PNG and check it before handing over. Report the folder and the per-slide figures.
 
 ## What the slides never show

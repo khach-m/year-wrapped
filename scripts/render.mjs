@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Year Wrapped renderer: turns stats-<year>.json (from scan.mjs) plus an optional
-// public GitHub contribution calendar into 1080x1920 story PNGs.
+// public GitHub contribution calendar into 1080x1920 story or 1080x1350 carousel PNGs (--format feed).
 //
 //   node render.mjs --stats <stats.json> [--github <username>] [--out <dir>]
 //
@@ -13,7 +13,9 @@ const arg = (n, d) => { const i = argv.indexOf('--' + n); return i === -1 ? d : 
 const STATS = arg('stats');
 if (!STATS) { console.error('Pass --stats <stats-YEAR.json> (run scan.mjs first).'); process.exit(2); }
 const D = JSON.parse(fs.readFileSync(STATS, 'utf8'));
-const OUT = path.resolve(arg('out', path.join(path.dirname(STATS), 'story')));
+// story = 1080x1920 (9:16); feed = 1080x1350 (4:5) carousel, laid out on a wider canvas and scaled down.
+const FEED = arg('format', 'story') === 'feed';
+const OUT = path.resolve(arg('out', path.join(path.dirname(STATS), FEED ? 'feed' : 'story')));
 const GH = arg('github');
 const REPO = arg('repo', 'github.com/khach-m/year-wrapped');
 const T = D.totals, Y = D.year;
@@ -46,8 +48,8 @@ const dayLong = s => new Date(s + 'T12:00:00Z').toLocaleDateString('en-US', { mo
 const css = `
 @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=JetBrains+Mono:wght@700&display=swap');
 *{margin:0;padding:0;box-sizing:border-box}
-body{width:1080px;height:1920px;overflow:hidden;font-family:'Bricolage Grotesque',sans-serif}
-.s{position:relative;width:1080px;height:1920px;padding:250px 90px 300px;display:flex;flex-direction:column;overflow:hidden}
+body{width:${FEED ? 1543 : 1080}px;height:${FEED ? 1929 : 1920}px;overflow:hidden;font-family:'Bricolage Grotesque',sans-serif${FEED ? ';zoom:0.7' : ''}}
+.s{position:relative;width:${FEED ? 1543 : 1080}px;height:${FEED ? 1929 : 1920}px;padding:${FEED ? '170px 120px 170px' : '250px 90px 300px'};display:flex;flex-direction:column;overflow:hidden}
 .s>*{position:relative;z-index:1}
 .s>.blob{position:absolute;border-radius:50%;z-index:0}
 .k{font:700 34px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
@@ -56,7 +58,7 @@ body{width:1080px;height:1920px;overflow:hidden;font-family:'Bricolage Grotesque
 .h3{font-weight:700;font-size:52px;line-height:1.12}
 .foot{font:700 26px/1.5 'JetBrains Mono',monospace;opacity:.75}
 .sp{flex:1}.mt{margin-top:40px}
-.heat{display:grid;grid-template-rows:repeat(7,13px);grid-auto-flow:column;grid-auto-columns:13px;gap:4px;margin-top:50px}
+.heat{display:grid;grid-template-rows:repeat(7,${FEED ? 20 : 13}px);grid-auto-flow:column;grid-auto-columns:${FEED ? 20 : 13}px;gap:${FEED ? 4.5 : 4}px;margin-top:50px}
 .heat i{border-radius:3px}
 .row{display:flex;align-items:center;gap:24px;font-weight:700;font-size:40px;margin-top:22px}
 .row .t{flex:1;height:22px;border-radius:11px;background:rgba(22,20,18,.12);overflow:hidden}.row .t b{display:block;height:100%;background:#161412}
@@ -181,7 +183,7 @@ let browser;
 for (const channel of ['chrome', 'msedge', undefined]) { try { browser = await chromium.launch({ channel }); break; } catch {} }
 if (!browser) { console.error('No Chrome or Edge found. Run `npx playwright-core install chromium-headless-shell` in the skill folder, then retry.'); process.exit(2); }
 fs.mkdirSync(OUT, { recursive: true });
-const tab = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
+const tab = await browser.newPage({ viewport: { width: 1080, height: FEED ? 1350 : 1920 } });
 for (const [name, html] of Object.entries(S)) {
   await tab.setContent(html, { waitUntil: 'networkidle' });
   await tab.evaluate(() => document.fonts.ready);
