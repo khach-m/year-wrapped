@@ -34,8 +34,7 @@ async function github(user) {
   return { days, dates, total: dates.reduce((a, d) => a + days[d], 0), active: dates.filter(d => days[d] > 0).length, streak: best, bestDay };
 }
 const G = GH ? await github(GH) : null;
-// Claude Code prunes old transcripts, so its counts are floors: mark them with "+" and take active days from GitHub when that is higher.
-const PLUS = D.coverage?.partial ? '+' : '';
+// Claude Code prunes old transcripts, so take active days from GitHub when that is higher.
 const activeDays = Math.max(T.activeDays || 0, G?.active || 0);
 const dayLong = s => new Date(s + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });
 
@@ -86,12 +85,12 @@ if (G) {
     <div class="blob" style="width:420px;height:420px;left:-140px;bottom:-60px;background:#0F3B2D"></div>
     <div class="k" style="color:#C8F43A">${Y} Wrapped · GitHub</div>
     <div class="big" style="font-size:250px;margin-top:40px;color:#C8F43A">${fmt(G.total)}</div>
-    <div class="h2">contributions, built with Claude.</div>
+    <div class="h2">contributions.</div>
     <div class="heat">${cells.map(v => `<i style="background:${lvl(v)}"></i>`).join('')}</div>
     <div class="tiles">
       <div class="tile" style="background:#C8F43A;color:#161412"><b>${fmt(G.active)}</b><span>days shipping</span></div>
       <div class="tile" style="background:#E2653A;color:#161412"><b>${fmt(G.streak)}</b><span>day streak</span></div>
-      <div class="tile" style="background:#F3EEE3;color:#161412"><b>${fmt(T.commits)}${PLUS}</b><span>commits by Claude</span></div>
+      <div class="tile" style="background:#F3EEE3;color:#161412"><b>${fmt(G.total / G.active)}</b><span>a day, on average</span></div>
       <div class="tile" style="background:#6C4BFF;color:#FFF8EE"><b>${fmt(G.days[G.bestDay])}</b><span>on ${dayLong(G.bestDay)}</span></div>
     </div>`);
 }
@@ -100,10 +99,9 @@ S['03-time-spent'] = page('#FF7AB8', '#161412', `
   <div class="blob" style="width:900px;height:900px;left:-200px;top:380px;background:#FF9ECB"></div>
   ${K('Time')}
   <div class="sp"></div>
-  <div class="big" style="font-size:300px">${fmt(Math.max(T.claudeHours || 0, T.activeHours))}${PLUS}</div>
-  <div class="h2">hours of Claude at work.</div>
-  <div class="h3 mt">${fmt(Math.max(T.claudeHours || 0, T.activeHours) / 24)}${PLUS} full days, across ${fmt(activeDays)} active days.</div>
-  ${T.claudeHours > T.activeHours * 1.15 ? `<div class="h3 mt" style="font-size:42px;font-weight:600">Sessions ran side by side, so Claude's clock outran the wall clock.</div>` : ''}
+  <div class="big" style="font-size:300px">${fmt(Math.max(T.claudeHours || 0, T.activeHours))}</div>
+  <div class="h2">hours spent building.</div>
+  <div class="h3 mt">${fmt(Math.max(T.claudeHours || 0, T.activeHours) / 24)} full days, across ${fmt(activeDays)} active days.</div>
   <div class="sp"></div>`);
 
 const top = D.models?.[0];
@@ -111,7 +109,7 @@ if (top) S['04-top-model'] = page('#FFC53D', '#161412', `
   <div class="blob" style="width:300px;height:300px;right:-110px;top:780px;background:#6C4BFF"></div>
   ${K('Top model')}
   <div class="big" style="font-size:${top.name.length > 8 ? 200 : 270}px;margin-top:50px;white-space:nowrap">${esc(top.name)}</div>
-  <div class="h3 mt">${Math.round(top.share * 100)}% of all the work ran on ${esc(top.name)}.</div>
+  <div class="h3 mt">Most-used model, at ${Math.round(top.share * 100)}% of usage.</div>
   <div class="sp"></div>
   <div class="k">The rest of the lineup</div>
   ${D.models.slice(1, 5).map((m, i) => `<div class="row"><span style="width:330px">${i + 2}. ${esc(m.name)}</span><span class="t"><b style="width:${Math.max(3, m.share / top.share * 100)}%"></b></span><span style="width:110px;text-align:right">${Math.max(1, Math.round(m.share * 100))}%</span></div>`).join('')}`);
@@ -121,8 +119,8 @@ if ((D.value?.usd || 0) > 0) S['05-cost'] = page('#161412', '#F3EEE3', `
   <div class="blob" style="width:260px;height:260px;left:-90px;top:1250px;background:#E2653A"></div>
   ${K('Value')}
   <div class="h2 mt">At API prices, the year was worth</div>
-  <div class="big" style="font-size:250px;color:#FFC53D;margin-top:40px">$${fmt(D.value.usd)}${PLUS}</div>
-  <div class="h3 mt">Across ${T.tokens >= 1e9 ? fmt(T.tokens / 1e9) + ' billion' : fmt(T.tokens / 1e6) + ' million'}${PLUS} tokens.</div>
+  <div class="big" style="font-size:250px;color:#FFC53D;margin-top:40px">$${fmt(D.value.usd)}</div>
+  <div class="h3 mt">Across ${T.tokens >= 1e9 ? fmt(T.tokens / 1e9) + ' billion' : fmt(T.tokens / 1e6) + ' million'} tokens.</div>
   <div class="sp"></div>
   <div class="foot">Token counts times list prices per model. Not the amount billed on a subscription.</div>`);
 
