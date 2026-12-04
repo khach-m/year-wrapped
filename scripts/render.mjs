@@ -15,6 +15,7 @@ if (!STATS) { console.error('Pass --stats <stats-YEAR.json> (run scan.mjs first)
 const D = JSON.parse(fs.readFileSync(STATS, 'utf8'));
 const OUT = path.resolve(arg('out', path.join(path.dirname(STATS), 'story')));
 const GH = arg('github');
+const REPO = arg('repo', 'github.com/khach-m/year-wrapped');
 const T = D.totals, Y = D.year;
 const fmt = n => Math.round(n).toLocaleString('en-US');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -62,6 +63,8 @@ body{width:1080px;height:1920px;overflow:hidden;font-family:'Bricolage Grotesque
 `;
 const page = (bg, fg, body) => `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body><div class="s" style="background:${bg};color:${fg}">${body}</div></body></html>`;
 const K = sub => `<div class="k">${Y} Wrapped · ${sub}</div>`;
+// Claude Code keeps only recent history; say where the count starts so partial years aren't read as full.
+const since = D.coverage?.partial && D.coverage.codeFirstDay ? `<div class="foot" style="position:absolute;left:90px;right:90px;bottom:200px">Claude Code figures count from ${new Date(D.coverage.codeFirstDay + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' })}, when this history begins.</div>` : '';
 
 // ---------- slides ----------
 const S = {};
@@ -153,8 +156,23 @@ if (P?.name) S['08-personality'] = page(P.colors?.[0] || '#00C2A8', '#161412', `
   ${K('Personality')}
   <div class="big" style="font-size:${P.name.length > 14 ? 150 : 190}px;margin-top:60px">${esc(P.name)}</div>
   <div class="h3 mt">${esc(P.tagline)}</div>
-  <div class="legend">${(P.legend || []).map(l => `<div><b>${esc(l.letter)}</b><span style="font-size:64px;font-weight:800">${esc(l.word)}</span></div>`).join('')}</div>
   <div class="sp"></div>`);
+
+S['99-make-yours'] = page('#161412', '#F3EEE3', `
+  <div class="blob" style="width:560px;height:560px;right:-200px;top:-140px;background:#C8F43A"></div>
+  <div class="blob" style="width:300px;height:300px;left:-110px;bottom:180px;background:#6C4BFF"></div>
+  ${K('Make yours')}
+  <div class="sp"></div>
+  <div class="big" style="font-size:190px">Get your<br>own<br>Wrapped.</div>
+  <div class="h3 mt">Free and open source. Runs locally on your Claude Code history and GitHub.</div>
+  <div style="margin-top:70px;background:#C8F43A;color:#161412;border-radius:36px;padding:40px 44px;font:700 ${REPO.length > 30 ? 37 : 46}px 'JetBrains Mono',monospace;white-space:nowrap">${esc(REPO)}</div>
+  <div class="sp"></div>`);
+
+const PICK = arg('slides', '01,02,03,04,05,99').split(',');
+for (const k of Object.keys(S)) {
+  if (PICK[0] !== 'all' && !PICK.includes(k.slice(0, 2))) delete S[k];
+  else if (!['02', '99'].includes(k.slice(0, 2))) S[k] = S[k].replace('</div></body>', since + '</div></body>');
+}
 
 // ---------- render ----------
 let chromium;
