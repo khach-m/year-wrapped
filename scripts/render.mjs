@@ -108,6 +108,10 @@ S['03-time-spent'] = page('#FF7AB8', '#161412', `
   <div class="big" style="font-size:300px">${fmt(hours)}</div>
   <div class="h2">hours spent building.</div>
   <div class="h3 mt">${fmt(hours / 24)} full days, across ${fmt(activeDays)} active days.</div>
+  <div class="tiles">
+    <div class="tile" style="background:#161412;color:#FF7AB8"><b>${fmt(T.subagents)}</b><span>subagents launched</span></div>
+    <div class="tile" style="background:#FFF6EA;color:#161412"><b>${T.linesWritten >= 1e6 ? (T.linesWritten / 1e6).toFixed(1) + 'M' : fmt(T.linesWritten / 1000) + 'k'}</b><span>lines written</span></div>
+  </div>
   <div class="sp"></div>`);
 
 const top = D.models?.[0];
