@@ -36,6 +36,10 @@ async function github(user) {
 const G = GH ? await github(GH) : null;
 // Claude Code prunes old transcripts, so take active days from GitHub when that is higher.
 const activeDays = Math.max(T.activeDays || 0, G?.active || 0);
+// Hours: Claude's logged hours, plus GitHub-active days before the history begins at the same hours-per-day pace.
+const baseHours = Math.max(T.claudeHours || 0, T.activeHours);
+const missedDays = G && D.coverage?.partial ? G.dates.filter(d => d < D.coverage.codeFirstDay && G.days[d] > 0).length : 0;
+const hours = Math.round(baseHours + missedDays * baseHours / Math.max(1, T.activeDays));
 const dayLong = s => new Date(s + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });
 
 // ---------- styles ----------
@@ -99,9 +103,9 @@ S['03-time-spent'] = page('#FF7AB8', '#161412', `
   <div class="blob" style="width:900px;height:900px;left:-200px;top:380px;background:#FF9ECB"></div>
   ${K('Time')}
   <div class="sp"></div>
-  <div class="big" style="font-size:300px">${fmt(Math.max(T.claudeHours || 0, T.activeHours))}</div>
+  <div class="big" style="font-size:300px">${fmt(hours)}</div>
   <div class="h2">hours spent building.</div>
-  <div class="h3 mt">${fmt(Math.max(T.claudeHours || 0, T.activeHours) / 24)} full days, across ${fmt(activeDays)} active days.</div>
+  <div class="h3 mt">${fmt(hours / 24)} full days, across ${fmt(activeDays)} active days.</div>
   <div class="sp"></div>`);
 
 const top = D.models?.[0];
