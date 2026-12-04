@@ -107,7 +107,7 @@ S['03-time-spent'] = page('#FF7AB8', '#161412', `
 
 const top = D.models?.[0];
 if (top) S['04-top-model'] = page('#FFC53D', '#161412', `
-  <div class="blob" style="width:300px;height:300px;right:-110px;top:1020px;background:#6C4BFF"></div>
+  <div class="blob" style="width:300px;height:300px;right:-110px;top:780px;background:#6C4BFF"></div>
   ${K('Top model')}
   <div class="big" style="font-size:${top.name.length > 8 ? 200 : 270}px;margin-top:50px;white-space:nowrap">${esc(top.name)}</div>
   <div class="h3 mt">${Math.round(top.share * 100)}% of all the work ran on ${esc(top.name)}.</div>
