@@ -49,7 +49,7 @@ const css = `
 @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=JetBrains+Mono:wght@700&display=swap');
 *{margin:0;padding:0;box-sizing:border-box}
 body{width:${FEED ? 1543 : 1080}px;height:${FEED ? 1929 : 1920}px;overflow:hidden;font-family:'Bricolage Grotesque',sans-serif${FEED ? ';zoom:0.7' : ''}}
-.s{position:relative;width:${FEED ? 1543 : 1080}px;height:${FEED ? 1929 : 1920}px;padding:${FEED ? '170px 120px 170px' : '250px 90px 300px'};display:flex;flex-direction:column;overflow:hidden}
+.s{position:relative;width:${FEED ? 1543 : 1080}px;height:${FEED ? 1929 : 1920}px;padding:${FEED ? '170px 120px 290px' : '250px 90px 300px'};display:flex;flex-direction:column;overflow:hidden}
 .s>*{position:relative;z-index:1}
 .s>.blob{position:absolute;border-radius:50%;z-index:0}
 .k{font:700 34px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
@@ -175,6 +175,20 @@ S['99-make-yours'] = page('#161412', '#F3EEE3', `
 
 const PICK = arg('slides', '01,02,03,04,05,99').split(',');
 for (const k of Object.keys(S)) if (PICK[0] !== 'all' && !PICK.includes(k.slice(0, 2))) delete S[k];
+
+// Carousel affordances (feed only): page counter on every slide, a swipe cue on the first,
+// an arrow on every slide but the last, and a "link in bio" pointer on the last.
+if (FEED) {
+  const keys = Object.keys(S), n = keys.length;
+  keys.forEach((k, i) => {
+    const bg = (S[k].match(/class="s" style="background:(#[0-9A-Fa-f]{6})/) || [])[1] || '#161412';
+    const fg = /^#(161412|1A1240|6C4BFF)$/i.test(bg) ? '#F3EEE3' : '#161412', last = i === n - 1;
+    const counter = `<div style="position:absolute;top:150px;right:110px;z-index:2;font:700 34px 'JetBrains Mono',monospace;letter-spacing:.08em;color:${fg};background:${bg};border-radius:40px;padding:12px 26px">${i + 1}/${n}</div>`;
+    const arrow = last ? '' : `<div style="position:absolute;right:110px;bottom:120px;z-index:2;display:flex;align-items:center;gap:22px;color:${fg};font:700 34px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase">${i === 0 ? 'Swipe' : ''}<span style="display:grid;place-items:center;width:110px;height:110px;border-radius:50%;border:5px solid ${fg};font:800 64px 'Bricolage Grotesque',sans-serif">&rarr;</span></div>`;
+    const bio = last ? `<div style="position:absolute;left:120px;bottom:130px;z-index:2;color:${fg};font:700 34px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;opacity:.8">Link in bio</div>` : '';
+    S[k] = S[k].replace('</div></body>', counter + arrow + bio + '</div></body>');
+  });
+}
 
 // ---------- render ----------
 let chromium;
