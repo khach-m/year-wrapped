@@ -185,7 +185,7 @@ if (FEED) {
     const fg = /^#(161412|1A1240|6C4BFF)$/i.test(bg) ? '#F3EEE3' : '#161412', last = i === n - 1;
     const counter = `<div style="position:absolute;top:150px;right:110px;z-index:2;font:700 34px 'JetBrains Mono',monospace;letter-spacing:.08em;color:${fg};background:${bg};border-radius:40px;padding:12px 26px">${i + 1}/${n}</div>`;
     const arrow = last ? '' : `<div style="position:absolute;right:110px;bottom:120px;z-index:2;display:flex;align-items:center;gap:22px;color:${fg};font:700 34px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase">${i === 0 ? 'Swipe' : ''}<span style="display:grid;place-items:center;width:110px;height:110px;border-radius:50%;border:5px solid ${fg};font:800 64px 'Bricolage Grotesque',sans-serif">&rarr;</span></div>`;
-    const bio = last ? `<div style="position:absolute;left:120px;bottom:130px;z-index:2;color:${fg};font:700 34px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;opacity:.8">Link in bio</div>` : '';
+    const bio = last && argv.includes('--link-in-bio') ? `<div style="position:absolute;left:120px;bottom:130px;z-index:2;color:${fg};font:700 34px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;opacity:.8">Link in bio</div>` : '';
     S[k] = S[k].replace('</div></body>', counter + arrow + bio + '</div></body>');
   });
 }
