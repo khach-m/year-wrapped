@@ -63,8 +63,6 @@ body{width:1080px;height:1920px;overflow:hidden;font-family:'Bricolage Grotesque
 `;
 const page = (bg, fg, body) => `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body><div class="s" style="background:${bg};color:${fg}">${body}</div></body></html>`;
 const K = sub => `<div class="k">${Y} Wrapped · ${sub}</div>`;
-// Claude Code keeps only recent history; say where the count starts so partial years aren't read as full.
-const since = D.coverage?.partial && D.coverage.codeFirstDay ? `<div class="foot" style="margin-top:24px">Claude Code figures count from ${new Date(D.coverage.codeFirstDay + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' })}, when this history begins.</div>` : '';
 
 // ---------- slides ----------
 const S = {};
@@ -169,10 +167,7 @@ S['99-make-yours'] = page('#161412', '#F3EEE3', `
   <div class="sp"></div>`);
 
 const PICK = arg('slides', '01,02,03,04,05,99').split(',');
-for (const k of Object.keys(S)) {
-  if (PICK[0] !== 'all' && !PICK.includes(k.slice(0, 2))) delete S[k];
-  else if (!['02', '99'].includes(k.slice(0, 2))) S[k] = S[k].replace('</div></body>', since + '</div></body>');
-}
+for (const k of Object.keys(S)) if (PICK[0] !== 'all' && !PICK.includes(k.slice(0, 2))) delete S[k];
 
 // ---------- render ----------
 let chromium;
